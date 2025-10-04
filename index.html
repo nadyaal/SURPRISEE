@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Surprise — For My Baby!</title>
+  <style>
+    body{
+      margin:0;
+      font-family: Arial, sans-serif;
+      background:#fff9fc;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      height:100vh;
+    }
+
+    .card{
+      background:#fff;
+      padding:50px 40px;
+      border-radius:20px;
+      text-align:center;
+      box-shadow:0 8px 20px rgba(0,0,0,0.1);
+      position:relative;
+    }
+
+    .bunny-wrap{
+      position:absolute;
+      top:-60px;
+      left:50%;
+      transform:translateX(-50%);
+    }
+    .bunny{ width:120px; }
+
+    .greeting{
+      font-size:32px;
+      margin:20px 0 10px;
+      color:#e74b7b;
+    }
+    .subtitle{
+      font-size:20px;
+      margin:0;
+      color:#7a2f45;
+    }
+    .small{
+      font-size:14px;
+      color:#888;
+      margin-bottom:25px;
+    }
+
+    .btns{
+      display:flex;
+      justify-content:center;
+      gap:20px;
+    }
+    .btn{
+      padding:12px 24px;
+      border-radius:25px;
+      border:none;
+      cursor:pointer;
+      font-weight:bold;
+      transition:all 0.3s ease;
+    }
+    .btn-primary{
+      background:#ff7aa0;
+      color:#fff;
+    }
+    .btn-ghost{
+      background:#fff;
+      border:2px solid #ff7aa0;
+      color:#ff7aa0;
+    }
+    .btn-ghost:hover{
+      background:#ffebf2;
+      transform:scale(1.05);
+    }
+
+    .heart{
+      position:absolute;
+      width:40px;
+    }
+    .heart-left{ left:20px; bottom:20px; }
+    .heart-right{ right:20px; top:20px; }
+
+    .modal{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,0.5);
+      display:none;
+      justify-content:center;
+      align-items:center;
+    }
+    .modal.show{ display:flex; }
+    .modal-panel{
+      background:#fff;
+      padding:30px;
+      border-radius:15px;
+      position:relative;
+      text-align:center;
+    }
+    .close{
+      position:absolute;
+      right:10px;
+      top:10px;
+      background:none;
+      border:none;
+      font-size:18px;
+      cursor:pointer;
+    }
+    .gift-box{ width:150px; }
+    .gift-text{ margin-top:15px; font-weight:bold; }
+
+    .toast{
+      position:fixed;
+      bottom:20px;
+      left:50%;
+      transform:translateX(-50%);
+      background:#fff;
+      padding:10px 20px;
+      border-radius:10px;
+      box-shadow:0 4px 10px rgba(0,0,0,0.2);
+      display:none;
+    }
+    .toast.show{ display:block; }
+
+    /* halaman no thanks */
+    .no-page{
+      position:fixed;
+      inset:0;
+      background:#fff9fc;
+      display:none;
+      justify-content:center;
+      align-items:center;
+      z-index:50;
+    }
+    .no-page.show{ display:flex; }
+    .no-card{
+      background:#fff;
+      padding:40px 30px;
+      border-radius:20px;
+      text-align:center;
+      box-shadow:0 8px 20px rgba(0,0,0,0.1);
+      max-width:300px;
+    }
+    .no-card img{
+      width:120px;
+      margin-bottom:15px;
+    }
+    .no-card h2{ color:#e74b7b; }
+
+    /* halaman hadiah */
+    .gift-page{
+      position:fixed;
+      inset:0;
+      background:#fff9fc;
+      display:none;
+      justify-content:center;
+      align-items:center;
+      z-index:60;
+    }
+    .gift-page.show{ display:flex; }
+
+    .gift-card{
+      width:90%;
+      max-width:500px;
+      background:#fff;
+      padding:40px;
+      border-radius:20px;
+      text-align:center;
+      box-shadow:0 8px 20px rgba(0,0,0,0.1);
+    }
+    .gift-grid{
+      display:grid;
+      grid-template-columns:repeat(2, 1fr);
+      gap:20px;
+    }
+    .gift-item{
+      background:#fff;
+      border:2px solid #ff7aa0;
+      border-radius:15px;
+      padding:20px;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      transition:all 0.3s ease;
+      cursor:pointer;
+    }
+    .gift-item:hover{
+      background:#ffe5ee;
+      transform:scale(1.05);
+      animation: shake 0.5s infinite;
+    }
+    .gift-icon{
+      width:60px;
+      height:60px;
+      object-fit:contain;
+    }
+
+    /* halaman kolase */
+    .collage-page{
+      position:fixed;
+      inset:0;
+      background:#fff9fc;
+      display:none;
+      justify-content:center;
+      align-items:center;
+      z-index:70;
+      padding:30px;
+    }
+    .collage-page.show{ display:flex; }
+    .collage-card{
+      background:#fff;
+      border-radius:20px;
+      box-shadow:0 8px 20px rgba(0,0,0,0.1);
+      padding:30px;
+      max-width:600px;
+      text-align:center;
+    }
+    .collage-grid{
+      display:grid;
+      grid-template-columns:repeat(3, 1fr);
+      gap:10px;
+      margin-top:20px;
+    }
+    .collage-grid img{
+      width:100%;
+      border-radius:12px;
+      object-fit:cover;
+      aspect-ratio:1;
+      transition:transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .collage-grid img:hover{
+      transform:scale(1.1) rotate(-3deg);
+      box-shadow:0 6px 15px rgba(0,0,0,0.2);
+    }
+
+    /* halaman secret */
+    .secret-page{
+      position:fixed;
+      inset:0;
+      background:#fff9fc;
+      display:none;
+      justify-content:center;
+      align-items:center;
+      z-index:80;
+      text-align:center;
+      padding:30px;
+    }
+    .secret-page.show{ display:flex; }
+    .secret-card{
+      background:#fff;
+      padding:40px;
+      border-radius:20px;
+      max-width:400px;
+      box-shadow:0 8px 20px rgba(0,0,0,0.1);
+    }
+    .secret-card h2{
+      color:#e74b7b;
+      margin-bottom:10px;
+      animation: blink 1s infinite;
+    }
+    .secret-card p{
+      color:#7a2f45;
+      font-size:16px;
+      margin-bottom:20px;
+    }
+    .secret-card a{
+      color:#ff7aa0;
+      font-weight:bold;
+      text-decoration:none;
+    }
+    .secret-card a:hover{
+      text-decoration:underline;
+    }
+
+    /* 🌸 halaman bunga */
+    .flower-page{
+      position:fixed;
+      inset:0;
+      background:#fff9fc;
+      display:none;
+      justify-content:center;
+      align-items:center;
+      z-index:90;
+    }
+    .flower-page.show{ display:flex; }
+    .flower-card{
+      background:#fff;
+      border-radius:20px;
+      box-shadow:0 8px 20px rgba(0,0,0,0.1);
+      padding:40px 30px;
+      text-align:center;
+      max-width:400px;
+      animation: fadeIn 1s ease;
+    }
+    .flower-card img{
+      width:200px;
+      border-radius:15px;
+      margin-bottom:15px;
+    }
+    .flower-card h2{
+      color:#e74b7b;
+      margin-bottom:10px;
+    }
+    .flower-card p{
+      color:#7a2f45;
+      margin-bottom:20px;
+    }
+    @keyframes fadeIn{
+      from{opacity:0;transform:scale(0.9);}
+      to{opacity:1;transform:scale(1);}
+    }
+
+    /* 💌 halaman surat */
+    .letter-page{
+      position:fixed;
+      inset:0;
+      background:#fff9fc;
+      display:none;
+      justify-content:center;
+      align-items:center;
+      z-index:100;
+      padding:30px;
+    }
+    .letter-page.show{ display:flex; }
+    .letter-card{
+      background:#fff;
+      border-radius:20px;
+      box-shadow:0 8px 20px rgba(0,0,0,0.1);
+      padding:40px 30px;
+      max-width:500px;
+      text-align:center;
+      animation: gentleShake 1s infinite;
+    }
+    .letter-card h2{
+      color:#e74b7b;
+      margin-bottom:15px;
+    }
+    .letter-card p{
+      color:#7a2f45;
+      line-height:1.6;
+      font-size:16px;
+    }
+
+    /* 🌟 ANIMASI TAMBAHAN TANPA MENGUBAH KODE ASLI 🌟 */
+    @keyframes floatHeart {
+      0% { transform: translateY(0) rotate(0deg); opacity:1; }
+      50% { transform: translateY(-30px) rotate(15deg); opacity:0.8; }
+      100% { transform: translateY(-60px) rotate(-15deg); opacity:0; }
+    }
+    .floating-heart{
+      position:absolute;
+      width:25px;
+      animation: floatHeart 3s infinite ease-in-out;
+      pointer-events:none;
+    }
+    @keyframes shake {
+      0% { transform: translate(0px, 0px) rotate(0deg); }
+      25% { transform: translate(2px, -2px) rotate(-5deg); }
+      50% { transform: translate(-2px, 2px) rotate(5deg); }
+      75% { transform: translate(2px, 2px) rotate(-5deg); }
+      100% { transform: translate(0px, 0px) rotate(0deg); }
+    }
+    @keyframes confettiFall{
+      0% { transform: translateY(-10px) rotate(0deg); opacity:1; }
+      100% { transform: translateY(500px) rotate(360deg); opacity:0; }
+    }
+    @keyframes gentleShake{
+      0%,100% { transform: translateX(0); }
+      25% { transform: translateX(-2px); }
+      50% { transform: translateX(2px); }
+      75% { transform: translateX(-2px); }
+    }
+    @keyframes blink{
+      0%,100%{opacity:1;}
+      50%{opacity:0.5;}
+    }
+    @keyframes puppyShake{
+      0%,100%{transform:translateX(0);}
+      25%{transform:translateX(-3px);}
+      50%{transform:translateX(3px);}
+      75%{transform:translateX(-3px);}
+    }
+    .no-card img{
+      animation: puppyShake 0.8s infinite;
+    }
+
+    /* RESPONSIVE UNTUK HP */
+    @media (max-width: 480px) {
+      body { padding: 10px; }
+      .card, .gift-card, .collage-card, .secret-card, .flower-card, .letter-card, .no-card {
+        padding: 20px;
+        width: 90%;
+        max-width: 100%;
+      }
+      .greeting { font-size: 24px; }
+      .subtitle { font-size: 16px; }
+      .small { font-size: 12px; }
+      .btn { padding: 10px 16px; font-size: 14px; }
+      .bunny { width: 80px; }
+      .heart { width: 25px; }
+      .gift-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .collage-grid { grid-template-columns: 1fr 1fr; gap: 5px; }
+      .flower-card img { width: 150px; }
+      .letter-card p { font-size: 14px; }
+      .secret-card p { font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- HALAMAN UTAMA -->
+  <main id="mainStage" class="stage">
+    <div class="card">
+      <div class="bunny-wrap">
+        <img src="assets/1.png" alt="Bunny" class="bunny">
+      </div>
+
+      <h1 class="greeting">Hai Lovv!</h1>
+      <p class="subtitle">I made you a surprise</p>
+      <p class="small">mau tidakkkk? harus mauuu?</p>
+
+      <div class="btns">
+        <button id="yesBtn" class="btn btn-primary">IYA PLEASEEEEE</button>
+        <button id="noBtn" class="btn btn-ghost">NO THANK YOU</button>
+      </div>
+
+      <img src="assets/3.png" alt="Heart" class="heart heart-left">
+      <img src="assets/3.png" alt="Heart" class="heart heart-right">
+    </div>
+  </main>
+
+  <!-- Halaman NO -->
+  <div id="noPage" class="no-page">
+    <div class="no-card">
+      <img src="assets/4.png" alt="Puppy Eyes">
+      <h2>Pleaseee, jangan merajuk lagii 🥺</h2>
+      <button id="backFromNo" class="btn btn-primary" style="margin-top:15px;">Back</button>
+    </div>
+  </div>
+
+  <!-- Halaman HADIAH -->
+  <div id="giftPage" class="gift-page">
+    <div class="gift-card">
+      <h1 style="color:#e74b7b; margin-bottom:10px;">THESE ARE FOR YOU!</h1>
+      <p style="color:#7a2f45; margin-bottom:30px;">I hope you like it, I love you!</p>
+      <div class="gift-grid">
+        <div id="pictGift" class="gift-item">
+          <img src="assets/pict.png" alt="Picture" class="gift-icon">
+        </div>
+        <div id="flowerGift" class="gift-item">
+          <img src="assets/bunga.png" alt="Flower" class="gift-icon">
+        </div>
+        <div id="lockGift" class="gift-item">
+          <img src="assets/gembok.png" alt="Lock" class="gift-icon">
+        </div>
+        <div id="letterGift" class="gift-item">
+          <img src="assets/surat.png" alt="Letter" class="gift-icon">
+        </div>
+      </div>
+      <button id="backFromGift" class="btn btn-ghost" style="margin-top:25px;">Back</button>
+    </div>
+  </div>
+
+  <!-- Halaman KOLASE GAMBAR -->
+  <div id="collagePage" class="collage-page">
+    <div class="collage-card">
+      <h2 style="color:#e74b7b;">Lucu kann, heheee</h2>
+      <div class="collage-grid">
+        <img src="assets/5.jpg" alt="mem1">
+        <img src="assets/6.jpg" alt="mem2">
+        <img src="assets/7.jpg" alt="mem3">
+        <img src="assets/8.jpg" alt="mem4">
+        <img src="assets/9.jpg" alt="mem5">
+        <img src="assets/10.jpg" alt="mem6">
+      </div>
+      <button id="backFromCollage" class="btn btn-primary" style="margin-top:25px;">Back</button>
+    </div>
+  </div>
+
+  <!-- Halaman SECRET -->
+  <div id="secretPage" class="secret-page">
+    <div class="secret-card">
+      <h2>💌 Secret Message 💌</h2>
+      <p>Halo sayangg, this is for u><  
+      jgn marah agi yaaa, aku minta maaf
+      I love youu 💖, klik link dibawahh btw~</p>
+      <a href="https://www.youtube.com/watch?v=4n5_6npsw_E&list=RD4n5_6npsw_E&start_radio=1" target="_blank">🎶 Pencet jeee 🎶</a><br>
+      <button id="backFromSecret" class="btn btn-primary" style="margin-top:20px;">Back</button>
+    </div>
+  </div>
+
+  <!-- 🌸 Halaman BUNGA -->
+  <div id="flowerPage" class="flower-page">
+    <div class="flower-card">
+      <img src="assets/lilyy.png" alt="Flower Gift">
+      <h2>For you, bunga kesukaan akuuu 🌷</h2>
+      <p>Lili putih itu seperti cintaku padamu — tulus, suci, dan selalu membawa harapan baru eaaa 💗</p>
+      <button id="backFromFlower" class="btn btn-primary">Back</button>
+    </div>
+  </div>
+
+  <!-- 💌 Halaman SURAT -->
+  <div id="letterPage" class="letter-page">
+    <div class="letter-card">
+      <h2>Permintaan Maaff 💕</h2>
+      <p>
+        Sayangg, apaupun itu salah aku, aku minta maaf yaa.  
+        Aku ndik pernah bermaksud, aku buat ini berharap kamu  
+        ndik marah agi dgn aku heheeeee  
+        maaf agak alay nian tapi lucu kan,
+        full effort ini sayangg 🥺💖  
+        <br><br>
+        Always yours, forever and ever ✨
+      </p>
+      <button id="backFromLetter" class="btn btn-primary" style="margin-top:20px;">Back</button>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const yesBtn = document.getElementById('yesBtn');
+      const noBtn = document.getElementById('noBtn');
+      const noPage = document.getElementById('noPage');
+      const giftPage = document.getElementById('giftPage');
+      const mainStage = document.getElementById('mainStage');
+      const backFromNo = document.getElementById('backFromNo');
+      const backFromGift = document.getElementById('backFromGift');
+      const pictGift = document.getElementById('pictGift');
+      const collagePage = document.getElementById('collagePage');
+      const backFromCollage = document.getElementById('backFromCollage');
+      const lockGift = document.getElementById('lockGift');
+      const secretPage = document.getElementById('secretPage');
+      const backFromSecret = document.getElementById('backFromSecret');
+      const flowerGift = document.getElementById('flowerGift');
+      const flowerPage = document.getElementById('flowerPage');
+      const backFromFlower = document.getElementById('backFromFlower');
+      const letterGift = document.getElementById('letterGift');
+      const letterPage = document.getElementById('letterPage');
+      const backFromLetter = document.getElementById('backFromLetter');
+
+      yesBtn.addEventListener('click', () => {
+        mainStage.style.display = 'none';
+        giftPage.classList.add('show');
+      });
+
+      noBtn.addEventListener('click', () => {
+        mainStage.style.display = 'none';
+        noPage.classList.add('show');
+      });
+
+      backFromNo.addEventListener('click', () => {
+        noPage.classList.remove('show');
+        mainStage.style.display = 'flex';
+      });
+
+      backFromGift.addEventListener('click', () => {
+        giftPage.classList.remove('show');
+        mainStage.style.display = 'flex';
+      });
+
+      pictGift.addEventListener('click', () => {
+        giftPage.classList.remove('show');
+        collagePage.classList.add('show');
+      });
+
+      backFromCollage.addEventListener('click', () => {
+        collagePage.classList.remove('show');
+        giftPage.classList.add('show');
+      });
+
+      lockGift.addEventListener('click', () => {
+        giftPage.classList.remove('show');
+        secretPage.classList.add('show');
+      });
+
+      backFromSecret.addEventListener('click', () => {
+        secretPage.classList.remove('show');
+        giftPage.classList.add('show');
+      });
+
+      flowerGift.addEventListener('click', () => {
+        giftPage.classList.remove('show');
+        flowerPage.classList.add('show');
+      });
+
+      backFromFlower.addEventListener('click', () => {
+        flowerPage.classList.remove('show');
+        giftPage.classList.add('show');
+      });
+
+      letterGift.addEventListener('click', () => {
+        giftPage.classList.remove('show');
+        letterPage.classList.add('show');
+      });
+
+      backFromLetter.addEventListener('click', () => {
+        letterPage.classList.remove('show');
+        giftPage.classList.add('show');
+      });
+
+      // ❤️ Hati beterbangan di mainStage
+      function createFloatingHeart(){
+        const heart = document.createElement('img');
+        heart.src = 'assets/3.png';
+        heart.classList.add('floating-heart');
+        heart.style.left = Math.random() * window.innerWidth + 'px';
+        heart.style.animationDuration = 2 + Math.random() * 2 + 's';
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 4000);
+      }
+
+      setInterval(() => {
+        if(mainStage.style.display !== 'none'){
+          createFloatingHeart();
+        }
+      }, 500);
+
+      // 🎉 Confetti untuk halaman bunga
+      function createConfetti(){
+        const conf = document.createElement('div');
+        conf.classList.add('confetti');
+        conf.style.left = Math.random() * 100 + '%';
+        conf.style.background = `hsl(${Math.random()*360},70%,50%)`;
+        flowerPage.appendChild(conf);
+        setTimeout(() => conf.remove(), 3000);
+      }
+
+      setInterval(() => {
+        if(flowerPage.classList.contains('show')){
+          createConfetti();
+        }
+      }, 200);
+    });
+  </script>
+</body>
+</html>
